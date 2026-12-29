@@ -18,17 +18,25 @@ repository and branch as the current repository and current branch.
 
 ## Workflow
 
-1. Identify the current Git user from the repository configuration and history.
-   If GitHub identity is needed for API resolution, identify the current GitHub
-   user with `gh api user --jq .login`.
-2. Identify the current repository and branch from the local git checkout.
-3. Inspect matching local history with `git log` and `git show`, including both
-   regular commits and merge commits. Restrict results to the selected dates,
-   branch, and contributor scope. When no date range is specified, use the
-   previous 7 days; when no contributor is specified, use the current Git user.
+1. Read the configured email with `git config --get user.email`. Use the
+   repository configuration and history to identify the current Git user and
+   any author aliases. If GitHub identity is needed for API resolution,
+   identify the current GitHub user with `gh api user --jq .login`.
+2. Identify the current repository and branch with `git rev-parse --show-toplevel`
+   and `git branch --show-current`.
+3. For the default 7-day range, run
+   `git log --since="7 days ago" --until=now --fixed-strings --author="AUTHOR" "BRANCH" --`.
+   Replace `AUTHOR` with the selected author's name or email and `BRANCH` with
+   the selected branch. Repeat `--author` for known aliases or multiple authors.
+   For an explicit date range, use its start and end in `--since` and `--until`.
+   Omit `--author` if the user requests all contributors. Include both regular
+   commits and merge commits. Inspect matching commits with `git show "SHA"`.
 4. When the default GitHub-user filter cannot be reliably matched to local
-   author names or emails, use the repository commit API to resolve that
-   GitHub login to commit SHAs, then inspect those commits with local git.
+   author names or emails, run
+   `gh api --method GET --paginate "repos/{owner}/{repo}/commits" -f "sha=BRANCH" -f "author=LOGIN" -f "since=START" -f "until=END" --jq '.[].sha'`.
+   Replace `BRANCH` and `LOGIN` with the selected branch and GitHub login. Use
+   ISO 8601 timestamps for `START` and `END`. Inspect the returned commits with
+   local Git.
 5. Read relevant diffs and group duplicate or related commits into one change.
 6. Translate implementation details into meaningful outcomes a layman can
    understand. Include internal work only when it has a clear user, maintainer,
