@@ -44,8 +44,7 @@ Example: `Auto-complete-task: fix the search timeout described in #123.`
 
 - Default the target branch to `main` on `origin`.
 - Use another target branch or remote when the user explicitly specifies one.
-- Fetch the selected target before investigation.
-- For the default, run `git fetch origin main`.
+- Before investigation, run `git fetch "REMOTE" "TARGET_BRANCH"` with the selected remote and branch. For the default, run `git fetch origin main`.
 - Resolve the fetched target commit with `git rev-parse FETCH_HEAD`.
 - Record the target branch name, remote, and fetched commit separately.
 - Stop if the target is missing or fetching fails.
@@ -56,7 +55,7 @@ Example: `Auto-complete-task: fix the search timeout described in #123.`
 - Start a read-only subagent and instruct it to load `investigate-issue`.
 - Supply the request, repository path, target commit, constraints, and relevant conversation context.
 - Require investigation against the fetched target commit.
-- Use read-only Git commands to inspect target files when the current checkout differs.
+- When the current checkout differs, read a target file with `git show "TARGET_SHA:PATH"` or search target files with `git grep -n -e "PATTERN" "TARGET_SHA" -- "PATH"`. Use the recorded fetched commit for `TARGET_SHA` and a repository-relative path for `PATH`.
 - Require evidence, acceptance criteria, proposed changes, validation options, and blockers.
 - Require concrete, observable task-level acceptance criteria before implementation. Preserve them unchanged through planning, implementation, and verification.
 - Do not authorize file edits or implementation in the investigation subagent.
