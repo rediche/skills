@@ -34,7 +34,7 @@ When the user asks to turn agreed subtasks into a PR:
 - Continue through all agreed subtasks, but keep each commit limited to the current subtask.
 
 ### 3) Branch setup
-- Create the work branch with `git switch -c <work-branch> <start-point>` before implementation. Use the base branch by default, or the supplied starting commit. Record the exact starting SHA for verification and keep the PR base as a branch name.
+- Create the work branch with `git switch -c <work-branch> <start-point>` before implementation. Use the base branch by default, or the supplied starting commit. Record the exact starting SHA with `git rev-parse --verify "HEAD^{commit}"` and keep the PR base as a branch name.
 - Use `origin` unless another remote was specified. Stay in the current checkout; do not create a worktree.
 - Infer the branch prefix from the goal and work type, using conventional prefixes such as `feat/`, `fix/`, `chore/`, `ci/`, `docs/`, `refactor/`, or `test/`.
 - Infer a short kebab-case branch name from the project goal.
@@ -46,8 +46,8 @@ For each agreed subtask, in order:
 1. Implement only the current subtask.
 2. Run the relevant tests or checks for that subtask.
 3. Treat the subtask as incomplete until tests pass.
-4. Stage only the changes for that subtask, then run `git diff --cached --check` and `git diff --cached --name-only` to verify the staged changes.
-5. Commit only the checked changes for that subtask.
+4. Stage only the changes for that subtask. Use `git add -- "PATH"` for a file whose changes all belong to the subtask, or `git add -p -- "PATH"` to select changes within a file. Then run `git diff --cached --check` and `git diff --cached --name-only`. For partially staged files, inspect the staged changes with `git diff --cached -- "PATH"`.
+5. Commit only the checked changes for that subtask with `git commit -m "MESSAGE"`.
 6. Use a conventional commit message with no scope and no body: `<type>: <short description>`.
 7. When subtask verification is required, run the gate below before starting the next subtask. Use the last accepted subtask SHA as the base, or the work branch's starting SHA for the first subtask.
 
@@ -62,11 +62,11 @@ For each agreed subtask, in order:
 
 ### 6) Push and PR
 - Without a verification gate, push after all subtasks are committed and the full relevant test suite passes. Use `git push --set-upstream <remote> <work-branch>`.
-- With a required gate, confirm the work branch tip still matches the final `PASS` SHA. If it differs, reverify the new candidate. Push the exact verified object with `git push <remote> <verified-sha>:refs/heads/<work-branch>` and set tracking with `git branch --set-upstream-to=<remote>/<work-branch> <work-branch>`.
+- With a required gate, resolve the local work branch tip with `git rev-parse --verify "refs/heads/WORK_BRANCH^{commit}"` and compare it with the final `PASS` SHA. If it differs, reverify the new candidate. Push the exact verified object with `git push <remote> <verified-sha>:refs/heads/<work-branch>` and set tracking with `git branch --set-upstream-to=<remote>/<work-branch> <work-branch>`.
 - Before creating the PR, get the authenticated GitHub CLI user's login with `gh api user --jq '.login'`. Assign the PR to that user by default; use another assignee if the user specifies one.
 - Check available repository labels with `gh label list --limit 1000 --json name,description`. Choose the existing label or labels that best match the changes, using their descriptions when available. Do not create or guess labels. If no available label is appropriate, ask the user whether to proceed without a label or use another label before creating the PR.
-- Before creating a PR with required verification, confirm the local and remote work branch tips still match the final `PASS` SHA. Reverify any new local candidate before pushing it. Stop if the remote tip cannot be confirmed or has an unexpected update.
-- Create the PR with `gh pr create --base <base-branch> --head <work-branch> --assignee <login> --label <label> [--label <another-label> ...]` and include the project-specific title and body. Replace `<login>` with the authenticated user's login unless the user specified another assignee, and include one `--label` flag for each selected label.
+- Before creating a PR with required verification, repeat the local tip check. List the push URLs with `git remote get-url --push --all "REMOTE"`. At each push URL, run `git ls-remote --exit-code "PUSH_URL" "refs/heads/WORK_BRANCH"` and compare the returned SHA with the final `PASS` SHA. Reverify any new local candidate before pushing it. Stop if a remote lookup fails or returns a different SHA.
+- Create the PR with `gh pr create --base "BASE_BRANCH" --head "WORK_BRANCH" --assignee "LOGIN" --label "LABEL" --title "PR_TITLE" --body "PR_BODY"`. Use the authenticated user's login unless the user specified another assignee. Include one `--label` flag for each selected label, and use the project-specific title and body.
 - After creation, run `gh pr view --json url,baseRefName,headRefName,assignees,labels` to verify the PR target, assignee, and labels, and retrieve its URL.
 - Use a human-readable PR title based on the project goal, such as `Add comments to blog posts`.
 - Do not use conventional commit style for the PR title.

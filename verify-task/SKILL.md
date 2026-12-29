@@ -16,7 +16,10 @@ Example: `Verify subtask 2 against its agreed criteria, using <base-sha> and <ca
 
 ## Workflow
 
-1. Read the applicable repository instructions. Resolve and record the full base and candidate SHAs. Inspect the changes relative to the base. Confirm that executable checks use the specified candidate or standalone snapshot. If it changes during verification, discard the affected evidence. If unrelated working-tree changes can affect results, isolate the checks without changing the checkout or report a blocker.
+1. Read the applicable repository instructions. Identify and confirm what you will verify:
+   - Resolve and record the full base and candidate SHAs with `git rev-parse --verify "BASE_SHA^{commit}"` and `git rev-parse --verify "CANDIDATE_SHA^{commit}"`. For a committed candidate, inspect its changes with `git diff "BASE_SHA" "CANDIDATE_SHA" --`, using the resolved SHAs.
+   - Check the checkout's commit with `git rev-parse --verify "HEAD^{commit}"`. Inspect staged, unstaged, and untracked changes with `git status --porcelain=v1 --untracked-files=all`. A matching `HEAD` alone does not establish that checks use the candidate.
+   - Confirm executable checks use the specified candidate or standalone snapshot. If it changes during verification, discard the affected evidence. If unrelated working-tree changes can affect results, isolate the checks without changing the checkout or report a blocker.
 2. Verify each criterion using the cheapest reliable check. Prefer deterministic, executable checks through normal entry points. Use relevant existing tests, local API requests, browser interactions, command-line tools, or temporary probes. Treat builder summaries and prior test results as claims. Run the checks needed to support your own verdict.
 3. Exercise relevant negative cases and boundaries. Run required validation and relevant regression checks. Look for tests removed, weakened, skipped, or mocked in ways that hide incorrect behavior. Independently check the affected behavior if test coverage is unreliable.
 4. Report observed failures separately from suspected risks. Keep the scope tied to the request, subtasks, and affected behavior.
