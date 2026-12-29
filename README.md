@@ -21,7 +21,7 @@ Then run the setup flow in your agent (if prompted) and use the installed skills
 - [`to-subtasks`](./to-subtasks/SKILL.md): Converts finalized planning context into an implementation-ready, dependency-ordered subtask list with optional per-subtask test pairing.
 - [`do-subtasks`](./do-subtasks/SKILL.md): Executes exactly one approved subtask at a time, then returns a conventional commit message suggestion for human review and commit.
 - [`to-pr`](./to-pr/SKILL.md): Implements agreed subtasks into a new branch, commits each subtask, pushes when complete, and opens a GitHub PR.
-- [`auto-complete-task`](./auto-complete-task/SKILL.md): When explicitly invoked, coordinates investigation, planning, implementation, testing, commits, push, and PR creation without separate approval. Never merges the PR.
+- [`auto-complete-task`](./auto-complete-task/SKILL.md): When explicitly invoked, investigates and plans the work. After user approval, it coordinates implementation, verification, commits, push, and PR creation. Never merges the PR.
 - [`qa`](./qa/SKILL.md): Generates a practical QA checklist from conversation goals.
 - [`clear-writing`](./clear-writing/SKILL.md): Drafts or revises technical documentation with clear language while preserving requirements and technical meaning.
 - [`simplify-agent-instructions`](./simplify-agent-instructions/SKILL.md): Reviews agent instructions and suggests clearer wording without editing files.
@@ -42,12 +42,13 @@ Then run the setup flow in your agent (if prompted) and use the installed skills
    - Use `/to-pr` to implement all agreed subtasks, commit each separately, push, and open a GitHub PR on a new branch.
 5. Run `/qa` to generate a manual QA checklist, then perform the checks. The skill does not run them for you.
 
-### Autonomous alternative
+### Automated execution after approval
 
 Explicitly invoke `/auto-complete-task` with an issue or work request to coordinate investigation through PR creation.
-It delegates read-only investigation, plans with `/to-subtasks`, and executes through `/to-pr` without separate subtask approval.
-Invocation authorizes implementation, testing, commits, push, and PR creation, but not merging.
-This is an opt-in alternative to the planning and execution steps above, not an automatic follow-up.
+It delegates read-only investigation and drafts a plan with `/to-subtasks`.
+Approve the concrete subtasks, target repository, push remote, and PR base branch before `/to-pr` starts.
+One approval covers implementation, testing, commits, push, and PR creation within that scope.
+Material scope or destination changes require renewed approval.
 
 ### Supporting skills
 

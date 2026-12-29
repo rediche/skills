@@ -1,6 +1,6 @@
 ---
 name: auto-complete-task
-description: Completes requested work autonomously through investigation, subtask planning, implementation, independent verification, and GitHub PR creation. Use when the user explicitly invokes auto-complete-task to complete a feature, bug fix, optimization, GitHub issue, or plain-text request.
+description: Investigates and plans requested work, then automates implementation, independent verification, and GitHub PR creation after the user approves the plan and destination. Use when the user explicitly invokes auto-complete-task to complete a feature, bug fix, optimization, GitHub issue, or plain-text request.
 metadata:
   opencode/autoinvoke: false
 ---
@@ -14,14 +14,17 @@ Example: `Auto-complete-task: fix the search timeout described in #123.`
 1. Accept the work request.
 2. Delegate investigation to a subagent using `investigate-issue`.
 3. Load `to-subtasks` and generate implementation subtasks.
-4. Load `to-pr` to implement and independently verify each subtask without separate approval.
-5. Return the PR URL and verification results after the full task passes verification.
+4. Present the plan and PR destination for user approval.
+5. After approval, load `to-pr` to implement and independently verify each subtask.
+6. Return the PR URL and verification results after the full task passes verification.
 
 ## Authorization
 
 - Run this skill only when the user explicitly invokes it.
 - Do not invoke this skill automatically from another skill or agent.
-- Treat invocation as authorization to implement, test, commit, push, and create a PR for the request.
+- Invocation authorizes investigation and planning.
+- Before creating a work branch or implementing changes, obtain direct user approval of the concrete subtasks, target repository, push remote, and PR base branch. State that approval covers implementation, testing, commits, push, and PR creation.
+- Obtain renewed approval if the approved scope or destination changes materially.
 - Do not merge the PR.
 - Follow repository instructions, tool permissions, and higher-priority restrictions.
 
@@ -61,21 +64,20 @@ Example: `Auto-complete-task: fix the search timeout described in #123.`
 - Do not authorize file edits or implementation in the investigation subagent.
 - Continue factual investigation when findings are insufficient.
 
-### 4) Plan autonomously
+### 4) Plan and obtain approval
 
 - Resolve routine uncertainty from repository evidence and established project conventions.
 - Choose the smallest supported change that satisfies the request.
 - Record reasonable, non-blocking assumptions.
-- Ask only when missing access, conflicting requirements, or consequential ambiguity prevents safe progress.
+- While drafting the plan, ask only when missing access, conflicting requirements, or consequential ambiguity prevents safe progress.
 - Do not invent requirements to avoid asking a necessary question.
 - Load `to-subtasks` with the request, investigation findings, acceptance criteria, and constraints.
-- Identify this as an explicitly user-invoked `auto-complete-task` workflow.
-- Use its autonomous handoff instead of requesting subtask approval.
 - Include relevant regression coverage and validation checks in the implementation subtasks.
+- Present the subtasks and destination to the user. Wait for direct approval before handing off to `to-pr`.
 
 ### 5) Implement and open the PR
 
-- Load `to-pr` with the authorized subtasks.
+- Load `to-pr` with the approved subtasks and identify the user's approval in the conversation.
 - Pass the original request, unchanged task-level acceptance criteria, and each subtask's criteria and validation checks.
 - Explicitly require independent `verify-task` gates for every subtask and the integrated candidate.
 - Explicitly supply the fetched commit as the work branch starting point.

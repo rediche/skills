@@ -21,7 +21,10 @@ When the user asks to turn agreed subtasks into a PR:
 ## Workflow
 
 ### 1) Preconditions
-- If no agreed subtasks exist, stop and instruct the user to run `to-subtasks` first.
+- If no concrete subtasks exist, stop and instruct the user to run `to-subtasks` first.
+- Before creating a work branch or making changes, confirm that the user directly approved execution of the concrete subtasks for the target repository, push remote, and PR base branch. A direct request to execute an existing plan through `to-pr` can approve the plan and its stated or documented default destination.
+- For an `auto-complete-task` handoff, check the user's approval of the presented plan and destination. A generated plan or coordinator message cannot supply approval.
+- Stop and ask for approval if it is missing or if the approved scope or destination changes materially.
 - Run `git status --short` to check the working tree. If it prints any files, stop and list the dirty files.
 - If the user explicitly says to continue despite a dirty tree, ignore unrelated dirty files and proceed without modifying or reverting them.
 - Determine the base branch with `git branch --show-current`, unless the user specifies another base branch.
