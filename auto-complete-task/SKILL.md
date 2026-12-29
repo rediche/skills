@@ -1,6 +1,6 @@
 ---
 name: auto-complete-task
-description: Completes requested work autonomously through investigation, subtask planning, implementation, testing, and GitHub PR creation. Use when the user explicitly invokes auto-complete-task to complete a feature, bug fix, optimization, GitHub issue, or plain-text request.
+description: Completes requested work autonomously through investigation, subtask planning, implementation, independent verification, and GitHub PR creation. Use when the user explicitly invokes auto-complete-task to complete a feature, bug fix, optimization, GitHub issue, or plain-text request.
 metadata:
   opencode/autoinvoke: false
 ---
@@ -14,8 +14,8 @@ Example: `Auto-complete-task: fix the search timeout described in #123.`
 1. Accept the work request.
 2. Delegate investigation to a subagent using `investigate-issue`.
 3. Load `to-subtasks` and generate implementation subtasks.
-4. Load `to-pr` and execute the subtasks without separate approval.
-5. Return the PR URL and validation results.
+4. Load `to-pr` to implement and independently verify each subtask without separate approval.
+5. Return the PR URL and verification results after the full task passes verification.
 
 ## Authorization
 
@@ -58,6 +58,7 @@ Example: `Auto-complete-task: fix the search timeout described in #123.`
 - Require investigation against the fetched target commit.
 - Use read-only Git commands to inspect target files when the current checkout differs.
 - Require evidence, acceptance criteria, proposed changes, validation options, and blockers.
+- Require concrete, observable task-level acceptance criteria before implementation. Preserve them unchanged through planning, implementation, and verification.
 - Do not authorize file edits or implementation in the investigation subagent.
 - Continue factual investigation when findings are insufficient.
 
@@ -76,6 +77,8 @@ Example: `Auto-complete-task: fix the search timeout described in #123.`
 ### 5) Implement and open the PR
 
 - Load `to-pr` with the authorized subtasks.
+- Pass the original request, unchanged task-level acceptance criteria, and each subtask's criteria and validation checks.
+- Explicitly require independent `verify-task` gates for every subtask and the integrated candidate.
 - Explicitly supply the fetched commit as the work branch starting point.
 - Explicitly supply the selected branch name as the PR base, such as `main`, not `origin/main`.
 - Supply the selected remote and original GitHub issue reference when applicable.
@@ -83,6 +86,6 @@ Example: `Auto-complete-task: fix the search timeout described in #123.`
 - Preserve the standalone current-branch default in `to-pr`.
 - Follow its implementation, testing, separate-commit, push, and PR verification rules.
 - Preserve its safeguards, including dirty-file, label-selection, and validation blockers.
-- Do not push partial work or create a PR before all subtasks and required checks pass.
-- Return the PR URL, completed work, validation results, assumptions, and blast-radius rationale.
+- Do not push partial work or create a PR before all required checks and verification gates pass.
+- Return the PR URL, completed work, verification results, assumptions, and blast-radius rationale.
 - If blocked, report completed work and the exact action needed to continue.

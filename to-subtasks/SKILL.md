@@ -65,6 +65,9 @@ Create subtasks that are:
 - Dependency-safe: every subtask appears only after all of its prerequisites are resolved.
 - Reviewable: each step is scoped for clear implementation and validation.
 - Traceable: each subtask maps back to one or more conversation decisions.
+- Verifiable: each subtask has observable acceptance criteria agreed or established before implementation. Link them to task-level criteria where relevant.
+
+Write subtask criteria that can be checked after that subtask, using only its changes and prerequisites. Keep criteria that require later subtasks or the integrated result at the task level. Preserve the original task-level criteria.
 
 ### 4) Validation pairing (conditional)
 
@@ -93,6 +96,7 @@ Use this format when presenting to the human:
    - Goal:
    - Scope:
    - Deliverables:
+   - Acceptance criteria:
    - Tests:
 
 ## Guardrails
